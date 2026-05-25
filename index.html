@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Diseño - Colombina Biometría</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
+
+        .container { display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px; background: #0a0a0a; color: white; padding: 30px 0;
+            position: fixed; height: 100vh; overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+        }
+        .sidebar h2 { padding: 0 20px 20px; font-size: 16px; color: #8BC34A; border-bottom: 1px solid #222; margin-bottom: 15px; }
+        .sidebar nav a {
+            display: block; padding: 12px 20px; color: #aaa; text-decoration: none;
+            font-size: 14px; transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar nav a:hover { background: #1f1f1f; color: #8BC34A; border-left-color: #8BC34A; }
+        .sidebar nav a.active { background: #1f1f1f; color: #8BC34A; border-left-color: #8BC34A; font-weight: 600; }
+
+        /* MAIN CONTENT */
+        .main { margin-left: 280px; padding: 40px; flex: 1; }
+
+        /* SECTIONS */
+        .section { display: none; animation: fadeIn 0.3s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        h1 { color: #0a0a0a; margin-bottom: 10px; font-size: 32px; }
+        .subtitle { color: #666; margin-bottom: 30px; font-size: 16px; }
+        h2 { color: #0a0a0a; margin: 30px 0 15px; font-size: 24px; border-bottom: 2px solid #8BC34A; padding-bottom: 10px; }
+        h3 { color: #222; margin: 20px 0 10px; font-size: 18px; }
+        p { line-height: 1.6; margin-bottom: 15px; color: #555; }
+
+        /* CARDS */
+        .card { background: white; padding: 25px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px; }
+
+        /* MOCKUP */
+        .mockup {
+            background: white; border: 1px solid #ddd; border-radius: 10px;
+            padding: 20px; margin: 20px 0; max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .mockup-header { font-size: 12px; color: #999; margin-bottom: 15px; }
+        .mockup-content { min-height: 500px; background: #f9f9f9; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        /* DESIGN SPECS */
+        .spec-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .spec-table th, .spec-table td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        .spec-table th { background: #f0f0f0; font-weight: 600; }
+        .spec-table tr:hover { background: #f9f9f9; }
+
+        /* COLOR PALETTE */
+        .color-swatch { display: inline-block; width: 100px; height: 100px; border-radius: 8px; margin: 10px; vertical-align: top; box-shadow: 0 2px 8px rgba(0,0,0,0.15); position: relative; }
+        .color-label { position: absolute; bottom: 8px; left: 8px; right: 8px; font-size: 11px; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.3); font-weight: 600; }
+
+        /* FLOW DIAGRAM */
+        .flow { display: flex; align-items: center; gap: 15px; margin: 30px 0; flex-wrap: wrap; }
+        .flow-item { background: white; padding: 15px 20px; border-radius: 8px; border: 2px solid #8BC34A; min-width: 120px; text-align: center; font-weight: 600; color: #0a0a0a; }
+        .flow-arrow { font-size: 24px; color: #8BC34A; font-weight: bold; }
+
+        /* CODE BLOCK */
+        .code-block { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 8px; overflow-x: auto; margin: 15px 0; font-family: 'Courier New', monospace; font-size: 13px; }
+
+        /* BUTTON STYLES */
+        .button-demo { display: inline-block; padding: 12px 24px; margin: 5px; border-radius: 8px; font-weight: 600; text-decoration: none; cursor: pointer; border: none; font-size: 14px; transition: all 0.3s; }
+        .btn-primary { background: #8BC34A; color: #0a0a0a; }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-secondary { background: #333; color: white; border: 1px solid #555; }
+        .btn-secondary:hover { background: #555; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; height: auto; position: relative; }
+            .main { margin-left: 0; padding: 20px; }
+            .card-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ANIMATION DEMO */
+        .animation-demo {
+            width: 100px; height: 130px; background: #8BC34A;
+            border-radius: 25% 25% 20% 20%; margin: 20px auto;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(139,195,74,0.7); }
+            50% { box-shadow: 0 0 0 15px rgba(139,195,74,0); }
+        }
+
+        .laser-demo {
+            width: 100%; height: 3px; background: linear-gradient(to right, transparent, rgba(139,195,74,0.9), transparent);
+            box-shadow: 0 0 12px 2px rgba(139,195,74,0.5);
+            animation: scan 2s infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateY(-150px); opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { transform: translateY(150px); opacity: 0; }
+        }
+
+        /* BREADCRUMB */
+        .breadcrumb { color: #999; font-size: 13px; margin-bottom: 20px; }
+        .breadcrumb a { color: #8BC34A; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR NAVIGATION -->
+    <div class="sidebar">
+        <h2>📋 ÍNDICE</h2>
+        <nav>
+            <a href="#inicio" class="nav-link active" onclick="navigate('inicio')">Inicio</a>
+            <a href="#flujo" class="nav-link" onclick="navigate('flujo')">Flujo de Usuario</a>
+            <a href="#pantalla0" class="nav-link" onclick="navigate('pantalla0')">Screen 0: Tutorial</a>
+            <a href="#pantalla1" class="nav-link" onclick="navigate('pantalla1')">Screen 1: Checklist</a>
+            <a href="#pantalla2" class="nav-link" onclick="navigate('pantalla2')">Screen 2: Captura</a>
+            <a href="#pantalla3" class="nav-link" onclick="navigate('pantalla3')">Screen 3: Preview</a>
+            <a href="#pantalla4" class="nav-link" onclick="navigate('pantalla4')">Screen 4: Éxito</a>
+            <a href="#specs" class="nav-link" onclick="navigate('specs')">Especificaciones</a>
+            <a href="#componentes" class="nav-link" onclick="navigate('componentes')">Componentes</a>
+            <a href="#animaciones" class="nav-link" onclick="navigate('animaciones')">Animaciones</a>
+            <a href="#dev" class="nav-link" onclick="navigate('dev')">Guía Dev</a>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+        <!-- INICIO -->
+        <div id="inicio" class="section active">
+            <h1>🎯 Guía de Diseño - Colombina Biometría</h1>
+            <p class="subtitle">Especificación completa del flujo de captura facial para verificación de identidad</p>
+
+            <div class="card">
+                <h3>Objetivo</h3>
+                <p>Mejorar significativamente la UX/UI de la captura biométrica facial mediante:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>✓ Tutorial proactivo antes de capturar</li>
+                    <li>✓ Guía visual de condiciones requeridas</li>
+                    <li>✓ Feedback en tiempo real durante captura</li>
+                    <li>✓ Preview antes de confirmar</li>
+                    <li>✓ Confirmación visual satisfactoria</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Paleta de Colores</h3>
+                <div>
+                    <div class="color-swatch" style="background: #8BC34A;">
+                        <div class="color-label">Acento<br>#8BC34A</div>
+                    </div>
+                    <div class="color-swatch" style="background: #0a0a0a;">
+                        <div class="color-label">Fondo<br>#0a0a0a</div>
+                    </div>
+                    <div class="color-swatch" style="background: #1f1f1f;">
+                        <div class="color-label">Card<br>#1f1f1f</div>
+                    </div>
+                    <div class="color-swatch" style="background: #f59e0b;">
+                        <div class="color-label">Advertencia<br>#f59e0b</div>
+                    </div>
+                    <div class="color-swatch" style="background: #ef4444;">
+                        <div class="color-label">Error<br>#ef4444</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Tipografía</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Fuente</th>
+                        <th>Tamaño</th>
+                        <th>Peso</th>
+                    </tr>
+                    <tr>
+                        <td>Títulos principales (H1)</td>
+                        <td>Plus Jakarta Sans</td>
+                        <td>28-32px</td>
+                        <td>Bold (700)</td>
+                    </tr>
+                    <tr>
+                        <td>Subtítulos (H2)</td>
+                        <td>Plus Jakarta Sans</td>
+                        <td>20-24px</td>
+                        <td>Bold (700)</td>
+                    </tr>
+                    <tr>
+                        <td>Etiquetas (H3)</td>
+                        <td>Plus Jakarta Sans</td>
+                        <td>14-16px</td>
+                        <td>SemiBold (600)</td>
+                    </tr>
+                    <tr>
+                        <td>Cuerpo (P)</td>
+                        <td>Plus Jakarta Sans</td>
+                        <td>12-14px</td>
+                        <td>Regular (400)</td>
+                    </tr>
+                    <tr>
+                        <td>Botones</td>
+                        <td>Plus Jakarta Sans</td>
+                        <td>14-16px</td>
+                        <td>SemiBold (600)</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- FLUJO DE USUARIO -->
+        <div id="flujo" class="section">
+            <h1>📱 Flujo de Usuario</h1>
+            <p class="subtitle">Recorrido completo del usuario a través de la aplicación</p>
+
+            <div class="card">
+                <h3>Diagrama de Flujo</h3>
+                <div class="flow">
+                    <div class="flow-item">Inicio<br>Tutorial</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-item">Checklist<br>Pre-Captura</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-item">Captura<br>Cámara</div>
+                </div>
+                <div class="flow">
+                    <div class="flow-item">Preview<br>Confirmación</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-item">Éxito<br>Animado</div>
+                    <div style="width: 100%; margin-top: 20px; text-align: center; color: #999;">
+                        ↑ Opción: Repetir desde Captura
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Puntos Clave</h3>
+                <ul style="margin-left: 20px; line-height: 1.8;">
+                    <li><strong>Tutorial:</strong> 3 pasos educativos antes de solicitar cámara</li>
+                    <li><strong>Permiso de Cámara:</strong> Se solicita al final del tutorial (aumenta aceptación)</li>
+                    <li><strong>Checklist:</strong> Auto-check secuencial para reforzar condiciones</li>
+                    <li><strong>Feedback Live:</strong> Toast dinámico + óvalo coloreado durante captura</li>
+                    <li><strong>Preview:</strong> Revisar antes de confirmar (reemplaza alert nativo)</li>
+                    <li><strong>Éxito:</strong> Animación satisfactoria con checkmark SVG</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- PANTALLA 0: TUTORIAL -->
+        <div id="pantalla0" class="section">
+            <h1>Screen 0: Tutorial (3 Pasos)</h1>
+            <p class="subtitle">Educación proactiva del usuario sobre cómo prepararse para la captura</p>
+
+            <div class="card">
+                <h3>Estructura</h3>
+                <p>Carousel con 3 pasos secuenciales:</p>
+                <ol style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Paso 0 - Bienvenida:</strong> Ícono biométrico + explicación qué es</li>
+                    <li><strong>Paso 1 - Condiciones:</strong> Grid 2×2 con 4 tips visuales</li>
+                    <li><strong>Paso 2 - Posicionamiento:</strong> Diagrama SVG de distancia (~40cm)</li>
+                </ol>
+            </div>
+
+            <div class="card">
+                <h3>Contenido por Paso</h3>
+
+                <h4 style="margin-top: 20px;">🎯 Paso 0: Verifica tu identidad</h4>
+                <p>Título grande, ícono SVG del óvalo biométrico + escudo, texto motivacional</p>
+                <div class="mockup">
+                    <div class="mockup-header">iPhone 14 Pro (390×844)</div>
+                    <div class="mockup-content">
+                        <div style="font-size: 12px; color: #999;">🔐 Ícono SVG</div>
+                        <div style="margin-top: 20px; font-weight: 600; color: #0a0a0a;">Verifica tu identidad</div>
+                        <div style="margin-top: 10px; font-size: 13px; color: #666; max-width: 280px;">Vamos a capturar una selfie biométrica para confirmar que eres tú.</div>
+                        <div style="margin-top: 40px;">
+                            <button class="button-demo btn-primary">Siguiente →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 30px;">✅ Paso 1: Prepara tu entorno</h4>
+                <p>Grid 2×2 con íconos SVG y labels</p>
+                <div class="mockup">
+                    <div class="mockup-header">iPhone 14 Pro (390×844)</div>
+                    <div class="mockup-content">
+                        <div style="font-weight: 600; color: #0a0a0a; margin-bottom: 20px;">Prepara tu entorno</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 300px;">
+                            <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; text-align: center;">
+                                <div style="font-size: 24px;">💡</div>
+                                <div style="font-size: 11px; margin-top: 8px; color: #0a0a0a; font-weight: 600;">Luz frontal</div>
+                            </div>
+                            <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; text-align: center;">
+                                <div style="font-size: 24px;">☀️</div>
+                                <div style="font-size: 11px; margin-top: 8px; color: #0a0a0a; font-weight: 600;">Sin contraluz</div>
+                            </div>
+                            <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; text-align: center;">
+                                <div style="font-size: 24px;">🎨</div>
+                                <div style="font-size: 11px; margin-top: 8px; color: #0a0a0a; font-weight: 600;">Fondo claro</div>
+                            </div>
+                            <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; text-align: center;">
+                                <div style="font-size: 24px;">👓</div>
+                                <div style="font-size: 11px; margin-top: 8px; color: #0a0a0a; font-weight: 600;">Sin accesorios</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 40px;">
+                            <button class="button-demo btn-primary">Entendido →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 30px;">📏 Paso 2: Cómo posicionarte</h4>
+                <p>Diagrama SVG mostrando distancia correcta (~40cm) y posición del rostro</p>
+                <div class="mockup">
+                    <div class="mockup-header">iPhone 14 Pro (390×844)</div>
+                    <div class="mockup-content">
+                        <div style="font-weight: 600; color: #0a0a0a; margin-bottom: 20px;">Cómo posicionarte</div>
+                        <div style="font-size: 12px; color: #999; margin-bottom: 20px;">📐 Diagrama de distancia</div>
+                        <div style="margin-top: 20px;">Mantén tu rostro dentro del óvalo</div>
+                        <div style="font-size: 12px; color: #666; margin-top: 10px;">A ~40cm del dispositivo</div>
+                        <div style="margin-top: 40px;">
+                            <button class="button-demo btn-primary">Comenzar captura</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Especificaciones</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Especificación</th>
+                    </tr>
+                    <tr>
+                        <td>Fondo</td>
+                        <td>#0a0a0a con gradiente radial sutil (accent @ 6%)</td>
+                    </tr>
+                    <tr>
+                        <td>Títulos paso</td>
+                        <td>28px Bold, color blanco</td>
+                    </tr>
+                    <tr>
+                        <td>Indicadores (dots)</td>
+                        <td>3 puntos: activo (#8BC34A), inactivo (#6b7280)</td>
+                    </tr>
+                    <tr>
+                        <td>Botón CTA</td>
+                        <td>Full-width, padding 16px, rounded-2xl, bg #8BC34A</td>
+                    </tr>
+                    <tr>
+                        <td>Transición</td>
+                        <td>Slide left/right 400ms, opacity fade</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- PANTALLA 1: CHECKLIST -->
+        <div id="pantalla1" class="section">
+            <h1>Screen 1: Checklist Pre-Captura</h1>
+            <p class="subtitle">Validación interactiva de condiciones antes de abrir cámara</p>
+
+            <div class="card">
+                <h3>Propósito</h3>
+                <p>Reforzar las condiciones de captura correcta justo antes de abrir la cámara, con una experiencia visual satisfactoria de auto-check secuencial.</p>
+            </div>
+
+            <div class="card">
+                <h3>6 Items del Checklist</h3>
+                <ol style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                    <li>👤 Una sola persona frente a la cámara</li>
+                    <li>🎨 Fondo claro o neutro detrás</li>
+                    <li>💡 Iluminación frontal (cara bien iluminada)</li>
+                    <li>☀️ Sin luz intensa a tus espaldas (sin contraluz)</li>
+                    <li>✓ Rostro completamente visible</li>
+                    <li>👓 Sin gafas de sol ni sombreros</li>
+                </ol>
+            </div>
+
+            <div class="card">
+                <h3>Comportamiento</h3>
+                <p><strong>Auto-check secuencial:</strong> Cada item se marca como "checked" con delay de 400ms (efecto de análisis automático)</p>
+                <p><strong>Botón "Continuar":</strong> Se habilita solo después de que se completen todos los checks</p>
+                <p><strong>Visual feedback:</strong> Item checked = border #8BC34A + background #8BC34A/5</p>
+            </div>
+
+            <div class="mockup">
+                <div class="mockup-header">iPhone 14 Pro (390×844)</div>
+                <div class="mockup-content">
+                    <div style="font-weight: 600; color: #0a0a0a; margin-bottom: 20px;">Antes de comenzar</div>
+                    <div style="text-align: left; width: 100%; max-width: 320px;">
+                        <div style="background: #f5f5f5; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; gap: 10px; align-items: center;">
+                            <div style="font-size: 16px;">✓</div>
+                            <div style="flex: 1;">
+                                <div style="font-size: 13px; font-weight: 600; color: #0a0a0a;">Una sola persona</div>
+                                <div style="font-size: 11px; color: #666;">Solo tú frente a la cámara</div>
+                            </div>
+                        </div>
+                        <div style="background: #f5f5f5; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; gap: 10px; align-items: center;">
+                            <div style="font-size: 16px;">✓</div>
+                            <div style="flex: 1;">
+                                <div style="font-size: 13px; font-weight: 600; color: #0a0a0a;">Fondo claro</div>
+                                <div style="font-size: 11px; color: #666;">Preferiblemente blanco</div>
+                            </div>
+                        </div>
+                        <div style="background: #f5f5f5; padding: 12px; border-radius: 8px; display: flex; gap: 10px; align-items: center;">
+                            <div style="font-size: 16px;">✓</div>
+                            <div style="flex: 1;">
+                                <div style="font-size: 13px; font-weight: 600; color: #0a0a0a;">Iluminación frontal</div>
+                                <div style="font-size: 11px; color: #666;">Tu cara bien iluminada</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 40px;">
+                        <button class="button-demo btn-primary">Continuar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: CAPTURA -->
+        <div id="pantalla2" class="section">
+            <h1>Screen 2: Captura con Feedback Live</h1>
+            <p class="subtitle">Pantalla principal con feedback en tiempo real durante la captura</p>
+
+            <div class="card">
+                <h3>Elementos Principales</h3>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                    <li><strong>Video de fondo:</strong> Full-screen, espejado (scaleX(-1)), object-fit: cover</li>
+                    <li><strong>Óvalo biométrico:</strong> Indicador de calidad (color cambia con estado)</li>
+                    <li><strong>Láser de escaneo:</strong> Línea que barre cuando estado = "ready"</li>
+                    <li><strong>Esquinas de encuadre:</strong> 4 corner guides que se animan</li>
+                    <li><strong>Toast de feedback:</strong> Mensajes contextuales flotantes</li>
+                    <li><strong>Barra de progreso:</strong> Indicador 0→100% de "calidad"</li>
+                    <li><strong>Botón shutter:</strong> Círculo blanco (enabled solo si estado ready)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Estados del Óvalo</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Estado</th>
+                        <th>Color</th>
+                        <th>Glow</th>
+                        <th>Descripción</th>
+                    </tr>
+                    <tr>
+                        <td>searching</td>
+                        <td>#6b7280 (gris)</td>
+                        <td>Ninguno</td>
+                        <td>Buscando cara, pulsea</td>
+                    </tr>
+                    <tr>
+                        <td>warning</td>
+                        <td>#f59e0b (naranja)</td>
+                        <td>#f59e0b/40</td>
+                        <td>Cara detectada pero con problema</td>
+                    </tr>
+                    <tr>
+                        <td>error</td>
+                        <td>#ef4444 (rojo)</td>
+                        <td>#ef4444/40</td>
+                        <td>Error crítico (contraluz severo, oclusión)</td>
+                    </tr>
+                    <tr>
+                        <td>ready</td>
+                        <td>#8BC34A (verde)</td>
+                        <td>#8BC34A/50</td>
+                        <td>Perfecto, láser activo, shutter enabled</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Mensajes de Feedback</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Clave</th>
+                        <th>Mensaje</th>
+                        <th>Ícono</th>
+                        <th>Severidad</th>
+                    </tr>
+                    <tr>
+                        <td>no_face</td>
+                        <td>Ubica tu rostro en el centro</td>
+                        <td>👤</td>
+                        <td>neutral</td>
+                    </tr>
+                    <tr>
+                        <td>too_close</td>
+                        <td>Aléjate un poco</td>
+                        <td>↔️</td>
+                        <td>warning</td>
+                    </tr>
+                    <tr>
+                        <td>too_far</td>
+                        <td>Acércate al dispositivo</td>
+                        <td>↔️</td>
+                        <td>warning</td>
+                    </tr>
+                    <tr>
+                        <td>backlighting</td>
+                        <td>Evita la luz detrás de ti</td>
+                        <td>☀️</td>
+                        <td>warning</td>
+                    </tr>
+                    <tr>
+                        <td>multi_face</td>
+                        <td>Solo una persona en el encuadre</td>
+                        <td>👥</td>
+                        <td>error</td>
+                    </tr>
+                    <tr>
+                        <td>ready</td>
+                        <td>¡Perfecto! Mantén la posición</td>
+                        <td>✓</td>
+                        <td>success</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Barra de Progreso</h3>
+                <p><strong>Propósito:</strong> Indicar progreso de "análisis de calidad" para que el usuario entienda que debe mantener la posición</p>
+                <p><strong>Rango:</strong> 0% a 100%</p>
+                <p><strong>Gradiente:</strong> Rojo (#ef4444) → Naranja (#f59e0b) → Verde (#8BC34A)</p>
+                <p><strong>Posición:</strong> Bottom: 130px, left/right: 32px, altura: 3px, border-radius: full</p>
+                <p style="margin-top: 20px; color: #666;"><em>Nota: Esta es una barra simulada. En producción, se actualizaría con análisis real de visión.</em></p>
+            </div>
+
+            <div class="card">
+                <h3>Mockup Completo - Estado "Ready"</h3>
+                <p>Pantalla de captura con todas las guías visuales y feedback activos:</p>
+                <div class="mockup" style="max-width: 100%; margin-top: 20px;">
+                    <div class="mockup-header">iPhone 14 Pro (390×844)</div>
+                    <div style="position: relative; width: 100%; aspect-ratio: 9/16; background: linear-gradient(135deg, #2a5a3a 0%, #1f4a2a 50%, #0a2a1a 100%); border-radius: 8px; overflow: hidden;">
+
+                        <!-- Fondo video (simula rostro con gradiente) -->
+                        <div style="position: absolute; inset: 0; background: linear-gradient(180deg, #3a7a4a 0%, #2a5a3a 50%, #1a3a2a 100%);"></div>
+
+                        <!-- Overlay oscuro periférico -->
+                        <div style="position: absolute; inset: 0; background: radial-gradient(ellipse 200px 280px at center, transparent 0%, rgba(0,0,0,0.7) 100%);"></div>
+
+                        <!-- Rostro SVG generado (centro) -->
+                        <svg viewBox="0 0 200 280" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 180px; height: 250px;">
+                            <!-- Cabello -->
+                            <path d="M40 60 Q50 20 100 15 Q150 20 160 60 L160 100 Q160 50 100 30 Q40 50 40 100 Z" fill="#3a2a1a" opacity="0.9"/>
+                            <!-- Cara -->
+                            <ellipse cx="100" cy="110" rx="50" ry="65" fill="#e8b896"/>
+                            <!-- Sombreado mejillas -->
+                            <ellipse cx="70" cy="120" rx="18" ry="25" fill="#d49876" opacity="0.3"/>
+                            <ellipse cx="130" cy="120" rx="18" ry="25" fill="#d49876" opacity="0.3"/>
+                            <!-- Ojos (derecha, reflejados para efecto selfie) -->
+                            <circle cx="80" cy="95" r="6" fill="#3a2a1a"/>
+                            <circle cx="120" cy="95" r="6" fill="#3a2a1a"/>
+                            <!-- Brillo ojos -->
+                            <circle cx="82" cy="93" r="2" fill="white" opacity="0.8"/>
+                            <circle cx="122" cy="93" r="2" fill="white" opacity="0.8"/>
+                            <!-- Cejas -->
+                            <path d="M70 85 Q80 80 90 83" stroke="#2a1a0a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M110 83 Q120 80 130 85" stroke="#2a1a0a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <!-- Nariz -->
+                            <line x1="100" y1="100" x2="100" y2="130" stroke="#d49876" stroke-width="1.5"/>
+                            <!-- Boca sonrisa -->
+                            <path d="M85 145 Q100 155 115 145" stroke="#c45a54" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            <!-- Cuello -->
+                            <rect x="85" y="175" width="30" height="40" fill="#e8b896"/>
+                        </svg>
+
+                        <!-- ÓVALO BIOMÉTRICO (verde/ready) -->
+                        <svg style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 280px; height: 380px; pointer-events: none;">
+                            <!-- Óvalo detectado -->
+                            <ellipse cx="140" cy="190" rx="90" ry="120" fill="none" stroke="#8BC34A" stroke-width="2.5" filter="drop-shadow(0 0 15px rgba(139,195,74,0.6))"/>
+                            <!-- Líneas guía -->
+                            <line x1="50" y1="190" x2="70" y2="190" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                            <line x1="210" y1="190" x2="230" y2="190" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                            <line x1="140" y1="30" x2="140" y2="50" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                            <line x1="140" y1="330" x2="140" y2="350" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                        </svg>
+
+                        <!-- ESQUINAS DE ENCUADRE (corner guides) -->
+                        <div style="position: absolute; top: 15%; left: 10%; width: 16px; height: 16px; border-top: 2px solid #8BC34A; border-left: 2px solid #8BC34A; opacity: 0.8;"></div>
+                        <div style="position: absolute; top: 15%; right: 10%; width: 16px; height: 16px; border-top: 2px solid #8BC34A; border-right: 2px solid #8BC34A; opacity: 0.8;"></div>
+                        <div style="position: absolute; bottom: 15%; left: 10%; width: 16px; height: 16px; border-bottom: 2px solid #8BC34A; border-left: 2px solid #8BC34A; opacity: 0.8;"></div>
+                        <div style="position: absolute; bottom: 15%; right: 10%; width: 16px; height: 16px; border-bottom: 2px solid #8BC34A; border-right: 2px solid #8BC34A; opacity: 0.8;"></div>
+
+                        <!-- HEADER -->
+                        <div style="position: absolute; top: 0; left: 0; right: 0; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 10;">
+                            <button style="width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer;">←</button>
+                            <div style="background: rgba(0,0,0,0.5); color: #8BC34A; padding: 4px 12px; border-radius: 20px; font-size: 9px; font-weight: bold; display: flex; align-items: center; gap: 6px;">
+                                <span style="width: 6px; height: 6px; background: #8BC34A; border-radius: 50%; animation: blink 1s infinite;"></span>
+                                Validación Facial
+                            </div>
+                            <div style="width: 32px;"></div>
+                        </div>
+
+                        <!-- TOAST FEEDBACK -->
+                        <div style="position: absolute; bottom: 220px; left: 50%; transform: translateX(-50%); background: rgba(139,195,74,0.2); color: #8BC34A; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(139,195,74,0.4); font-size: 12px; font-weight: 600; white-space: nowrap; z-index: 20; display: flex; align-items: center; gap: 6px;">
+                            <span>✓</span>
+                            ¡Perfecto! Mantén la posición
+                        </div>
+
+                        <!-- BARRA DE PROGRESO -->
+                        <div style="position: absolute; bottom: 200px; left: 32px; right: 32px; height: 2px; background: rgba(107,113,128,0.3); border-radius: 1px; overflow: hidden; z-index: 20;">
+                            <div style="height: 100%; width: 85%; background: linear-gradient(to right, #f59e0b, #8BC34A);"></div>
+                        </div>
+
+                        <!-- BOTÓN SHUTTER -->
+                        <div style="position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 20;">
+                            <div style="width: 72px; height: 72px; border: 4px solid white; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s;">
+                                <div style="width: 56px; height: 56px; background: white; border-radius: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Legal text -->
+                        <div style="position: absolute; bottom: 110px; left: 50%; transform: translateX(-50%); font-size: 8px; color: rgba(255,255,255,0.3); text-align: center; max-width: 160px; line-height: 1.3;">
+                            Uso exclusivo para control de seguridad física.<br>Ley 1581 Habeas Data.
+                        </div>
+                    </div>
+                </div>
+
+                <p style="margin-top: 20px; font-size: 13px; color: #666;"><strong>Estados visibles:</strong> Óvalo verde (#8BC34A) con glow, láser simulado, esquinas visibles, toast de éxito, barra de progreso al 85%, botón shutter habilitado.</p>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: PREVIEW -->
+        <div id="pantalla3" class="section">
+            <h1>Screen 3: Preview + Confirmación</h1>
+            <p class="subtitle">Bottom sheet deslizante para revisar la captura antes de confirmar</p>
+
+            <div class="card">
+                <h3>Propósito</h3>
+                <p>Reemplaza el <code>alert()</code> nativo con una experiencia UX profesional que permite al usuario revisar la imagen capturada antes de confirmar o repetir.</p>
+            </div>
+
+            <div class="card">
+                <h3>Estructura</h3>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                    <li><strong>Bottom sheet:</strong> Panel deslizante desde abajo (translateY: 0→100%)</li>
+                    <li><strong>Canvas preview:</strong> Imagen capturada en ratio 3:4</li>
+                    <li><strong>Overlay biométrico:</strong> Óvalo SVG semitransparente sobre preview</li>
+                    <li><strong>Badge de calidad:</strong> "Calidad: Excelente" en verde #8BC34A</li>
+                    <li><strong>Handle bar:</strong> Pequeña barra gris para indicar arrastrabilidad</li>
+                    <li><strong>Botones:</strong> "Repetir" (outline) y "Usar esta foto" (solid verde)</li>
+                </ul>
+            </div>
+
+            <div class="mockup">
+                <div class="mockup-header">iPhone 14 Pro Preview</div>
+                <div class="mockup-content" style="justify-content: flex-end;">
+                    <div style="background: white; border-radius: 24px 24px 0 0; width: 100%; padding: 24px; text-align: center;">
+                        <div style="width: 40px; height: 4px; background: #d1d5db; border-radius: 2px; margin: 0 auto 20px;"></div>
+                        <div style="font-weight: 600; color: #0a0a0a; margin-bottom: 15px;">Revisar foto</div>
+                        <div style="background: #f5f5f5; width: 100%; height: 250px; border-radius: 12px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; color: #999;">
+                            [Canvas preview]
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 20px;">
+                            <div style="width: 8px; height: 8px; border-radius: 50%; background: #8BC34A;"></div>
+                            <div style="font-size: 13px; color: #8BC34A; font-weight: 600;">Calidad: Excelente</div>
+                        </div>
+                        <div style="display: flex; gap: 12px;">
+                            <button class="button-demo btn-secondary" style="flex: 1;">Repetir</button>
+                            <button class="button-demo btn-primary" style="flex: 1;">Usar esta foto</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 4: ÉXITO -->
+        <div id="pantalla4" class="section">
+            <h1>Screen 4: Éxito Animado</h1>
+            <p class="subtitle">Confirmación visual satisfactoria con animaciones SVG</p>
+
+            <div class="card">
+                <h3>Componentes</h3>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                    <li><strong>SVG animado:</strong> Círculo + checkmark con stroke-dashoffset</li>
+                    <li><strong>Círculo pulsante:</strong> Fondo con animate-ping (breve)</li>
+                    <li><strong>Título:</strong> "¡Verificación exitosa!"</li>
+                    <li><strong>Subtítulo:</strong> "Tu identidad ha sido confirmada correctamente."</li>
+                    <li><strong>Botón CTA:</strong> "Continuar"</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Animaciones SVG</h3>
+                <p><strong>Círculo (ring):</strong> stroke-dashoffset 280 → 0, duración 0.6s, easing cubic-bezier</p>
+                <p><strong>Checkmark:</strong> stroke-dashoffset 60 → 0, duración 0.4s, delay 0.5s</p>
+                <div style="margin-top: 20px; text-align: center;">
+                    <div class="animation-demo"></div>
+                    <p style="font-size: 12px; color: #999; margin-top: 10px;">↑ Demo de pulso (refuerencia visual)</p>
+                </div>
+            </div>
+
+            <div class="mockup">
+                <div class="mockup-header">iPhone 14 Pro (390×844)</div>
+                <div class="mockup-content">
+                    <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #8BC34A; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 40px; font-weight: bold;">✓</div>
+                    <div style="font-weight: 600; color: #0a0a0a; font-size: 20px;">¡Verificación exitosa!</div>
+                    <div style="margin-top: 10px; font-size: 14px; color: #666;">Tu identidad ha sido confirmada correctamente.</div>
+                    <div style="margin-top: 40px;">
+                        <button class="button-demo btn-primary">Continuar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ESPECIFICACIONES DETALLADAS -->
+        <div id="specs" class="section">
+            <h1>🎨 Especificaciones de Diseño</h1>
+            <p class="subtitle">Detalles técnicos y dimensiones</p>
+
+            <div class="card">
+                <h3>Espaciado (Padding & Margin)</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Padding</th>
+                        <th>Margin</th>
+                    </tr>
+                    <tr>
+                        <td>Screen (main)</td>
+                        <td>32px o 24px</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>Card</td>
+                        <td>24px</td>
+                        <td>20px bottom</td>
+                    </tr>
+                    <tr>
+                        <td>Checklist item</td>
+                        <td>16px</td>
+                        <td>12px bottom</td>
+                    </tr>
+                    <tr>
+                        <td>Botón</td>
+                        <td>16px vertical, 24px horizontal</td>
+                        <td>-</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Border Radius</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Border Radius</th>
+                    </tr>
+                    <tr>
+                        <td>Card</td>
+                        <td>10px (Tailwind: rounded-lg)</td>
+                    </tr>
+                    <tr>
+                        <td>Botones principales</td>
+                        <td>16px (Tailwind: rounded-2xl)</td>
+                    </tr>
+                    <tr>
+                        <td>Icon containers</td>
+                        <td>8px (Tailwind: rounded-lg)</td>
+                    </tr>
+                    <tr>
+                        <td>Toast</td>
+                        <td>9999px (Tailwind: rounded-full)</td>
+                    </tr>
+                    <tr>
+                        <td>Óvalo biométrico</td>
+                        <td>50% 50% 45% 45% (forma de cara)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Sombras (Box Shadow)</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Shadow</th>
+                    </tr>
+                    <tr>
+                        <td>Card</td>
+                        <td>0 2px 8px rgba(0,0,0,0.1)</td>
+                    </tr>
+                    <tr>
+                        <td>Óvalo detectado</td>
+                        <td>0 0 30px rgba(139,195,74,0.5)</td>
+                    </tr>
+                    <tr>
+                        <td>Láser escaneo</td>
+                        <td>0 0 12px 2px rgba(139,195,74,0.5)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Transiciones</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Acción</th>
+                        <th>Duración</th>
+                        <th>Easing</th>
+                    </tr>
+                    <tr>
+                        <td>Screen transition (slide)</td>
+                        <td>400ms</td>
+                        <td>ease-out</td>
+                    </tr>
+                    <tr>
+                        <td>Óvalo color change</td>
+                        <td>400ms</td>
+                        <td>ease</td>
+                    </tr>
+                    <tr>
+                        <td>Bottom sheet (preview)</td>
+                        <td>500ms</td>
+                        <td>ease-out</td>
+                    </tr>
+                    <tr>
+                        <td>Botón hover</td>
+                        <td>300ms</td>
+                        <td>ease</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Tamaños de Botones</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Ancho</th>
+                        <th>Alto</th>
+                        <th>Font Size</th>
+                    </tr>
+                    <tr>
+                        <td>Primary CTA</td>
+                        <td>Full width</td>
+                        <td>56px (py-4)</td>
+                        <td>16px Bold</td>
+                    </tr>
+                    <tr>
+                        <td>Shutter button</td>
+                        <td>72px</td>
+                        <td>72px</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>Icon button (back)</td>
+                        <td>40px</td>
+                        <td>40px</td>
+                        <td>-</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- COMPONENTES REUTILIZABLES -->
+        <div id="componentes" class="section">
+            <h1>🧩 Componentes Reutilizables</h1>
+            <p class="subtitle">Bloques de UI que se utilizan a lo largo de la aplicación</p>
+
+            <div class="card">
+                <h3>Botón Primary</h3>
+                <p>Usado para CTA principales (siguiente, continuar, confirmar, etc.)</p>
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                    <button class="button-demo btn-primary">Siguiente</button>
+                </div>
+                <div class="code-block">
+&lt;button class="btn-primary" onclick="appDispatch('ACTION')"&gt;
+  Texto del botón
+&lt;/button&gt;
+
+/* CSS */
+.btn-primary {
+  background: #8BC34A;
+  color: #0a0a0a;
+  padding: 16px 24px;
+  border-radius: 16px;
+  font-weight: 600;
+}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Botón Secondary</h3>
+                <p>Para acciones secundarias (repetir, volver, cancelar)</p>
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                    <button class="button-demo btn-secondary">Repetir</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Toast de Feedback</h3>
+                <p>Notificación flotante con ícono + mensaje + severidad</p>
+                <p style="font-size: 13px; margin-top: 15px; color: #666;"><em>Severidades: neutral (gris), warning (naranja), error (rojo), success (verde)</em></p>
+                <div class="code-block">
+&lt;div id="feedback-toast" class="feedback-toast active warning"&gt;
+  &lt;span id="feedback-icon"&gt;☀️&lt;/span&gt;
+  &lt;span id="feedback-text"&gt;Evita la luz detrás de ti&lt;/span&gt;
+&lt;/div&gt;
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Checklist Item</h3>
+                <p>Item de lista con ícono, descripción y check indicator</p>
+                <div class="code-block">
+&lt;div class="checklist-item" data-item="0"&gt;
+  &lt;div class="icon-container"&gt;
+    &lt;svg&gt;...&lt;/svg&gt;
+  &lt;/div&gt;
+  &lt;div class="flex-1"&gt;
+    &lt;p&gt;Una sola persona&lt;/p&gt;
+    &lt;p&gt;Solo tú frente a la cámara&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="check-circle"&gt;
+    &lt;svg class="check-icon"&gt;✓&lt;/svg&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Card (Contenedor genérico)</h3>
+                <p>Contenedor para agrupar contenido relacionado</p>
+                <div class="code-block">
+&lt;div class="card"&gt;
+  &lt;h3&gt;Título de sección&lt;/h3&gt;
+  &lt;p&gt;Contenido de la tarjeta...&lt;/p&gt;
+&lt;/div&gt;
+                </div>
+            </div>
+        </div>
+
+        <!-- ANIMACIONES -->
+        <div id="animaciones" class="section">
+            <h1>✨ Animaciones y Transiciones</h1>
+            <p class="subtitle">Efectos de movimiento y cambios visuales</p>
+
+            <div class="card">
+                <h3>1. Óvalo Pulsante (state: searching)</h3>
+                <p>El óvalo parpadea cuando busca cara (opacity: 0.5 ↔ 1)</p>
+                <div style="margin: 20px 0; text-align: center;">
+                    <div style="display: inline-block; width: 80px; height: 100px; border: 2px dashed #6b7280; border-radius: 50% 50% 45% 45%; animation: pulse-oval 1.5s ease-in-out infinite;"></div>
+                </div>
+                <div class="code-block">
+@keyframes oval-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1;   }
+}
+
+.face-oval.state-searching {
+  animation: oval-pulse 1.5s ease-in-out infinite;
+}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>2. Láser de Escaneo (state: ready)</h3>
+                <p>Línea verde que barre de arriba a abajo con gradiente y glow</p>
+                <div style="margin: 20px 0; padding: 30px; background: #1f1f1f; border-radius: 8px; position: relative; height: 200px;">
+                    <div class="laser-demo"></div>
+                </div>
+                <div class="code-block">
+@keyframes laser-scan {
+  0%   { top: 20%; opacity: 0; }
+  5%   { opacity: 1; }
+  95%  { opacity: 1; }
+  100% { top: 80%; opacity: 0; }
+}
+
+.scan-laser {
+  background: linear-gradient(to right,
+    transparent 0%,
+    rgba(139,195,74,0.0) 15%,
+    rgba(139,195,74,0.9) 50%,
+    rgba(139,195,74,0.0) 85%,
+    transparent 100%);
+  animation: laser-scan 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>3. Transición de Pantallas (Slide)</h3>
+                <p>Pantalla actual sale hacia la izquierda, siguiente entra desde derecha (o viceversa)</p>
+                <div class="code-block">
+function transitionTo(targetScreen, direction = 'forward') {
+  const exitClass = direction === 'forward' ? '-translate-x-full' : 'translate-x-full';
+  const enterClass = direction === 'forward' ? 'translate-x-full' : '-translate-x-full';
+
+  target.classList.add(enterClass, 'transition-transform', 'duration-400');
+  requestAnimationFrame(() => {
+    current.classList.add(exitClass);
+    target.classList.remove(enterClass).add('translate-x-0');
+  });
+}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>4. Checkmark SVG (Screen success)</h3>
+                <p>Círculo y checkmark se trazan con stroke-dashoffset</p>
+                <div style="margin: 20px auto; text-align: center; width: 120px; height: 120px;">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#8BC34A" stroke-width="2" class="success-ring"/>
+                        <path d="M28 50 L42 64 L72 36" fill="none" stroke="#8BC34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="success-check"/>
+                    </svg>
+                </div>
+                <div class="code-block">
+.success-ring {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: draw-ring 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards;
+}
+
+.success-check {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: draw-check 0.4s cubic-bezier(0.65, 0, 0.35, 1) 0.5s forwards;
+}
+
+@keyframes draw-ring {
+  from { stroke-dashoffset: 280; }
+  to   { stroke-dashoffset: 0;   }
+}
+
+@keyframes draw-check {
+  from { stroke-dashoffset: 60; }
+  to   { stroke-dashoffset: 0;  }
+}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>5. Auto-check Items (Checklist)</h3>
+                <p>Cada item se marca verde secuencialmente (400ms delay)</p>
+                <div class="code-block">
+function startChecklistAnimation() {
+  const items = document.querySelectorAll('.checklist-item');
+  items.forEach((item, idx) => {
+    setTimeout(() => {
+      item.classList.add('checked'); // border + background verde
+      if (idx === items.length - 1) {
+        continueBtn.disabled = false; // habilitar botón
+      }
+    }, (idx + 1) * 400);
+  });
+}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>6. Bottom Sheet (Preview)</h3>
+                <p>Panel sube desde abajo (translateY: 100% → 0)</p>
+                <div class="code-block">
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  transform: translateY(100%);
+  transition: transform 500ms ease-out;
+}
+
+.bottom-sheet.active {
+  transform: translateY(0);
+}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>7. Corner Guides (Encuadre)</h3>
+                <p>Esquinas se acercan al centro cuando detecta cara correcta</p>
+                <div class="code-block">
+.corner {
+  opacity: 0;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.face-oval.state-ready ~ .corner-guides .corner {
+  opacity: 1;
+}
+
+.face-oval.state-ready ~ .corner-guides .corner-tl {
+  transform: translate(4px, 4px);
+}
+/* etc. para corner-tr, corner-bl, corner-br */
+                </div>
+            </div>
+        </div>
+
+        <!-- GUÍA DEV -->
+        <div id="dev" class="section">
+            <h1>👨‍💻 Guía de Desarrollo</h1>
+            <p class="subtitle">Especificaciones técnicas para implementación</p>
+
+            <div class="card">
+                <h3>Stack Recomendado</h3>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                    <li><strong>HTML:</strong> Semántico (section, article, button, input)</li>
+                    <li><strong>CSS:</strong> Tailwind CDN o utilidades custom</li>
+                    <li><strong>JavaScript:</strong> Vanilla (sin frameworks) - máquina de estados</li>
+                    <li><strong>Cámara:</strong> getUserMedia API</li>
+                    <li><strong>Canvas:</strong> Para captura de frames</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Requisitos Funcionales</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Requerimiento</th>
+                        <th>Descripción</th>
+                    </tr>
+                    <tr>
+                        <td>HTTPS/localhost</td>
+                        <td>Navegador requiere HTTPS o localhost para getUserMedia</td>
+                    </tr>
+                    <tr>
+                        <td>Máquina de estados</td>
+                        <td>5 pantallas: tutorial → checklist → capture → preview → success</td>
+                    </tr>
+                    <tr>
+                        <td>Permiso cámara</td>
+                        <td>Solicitar en paso 2 del tutorial, no en carga</td>
+                    </tr>
+                    <tr>
+                        <td>Detección cara</td>
+                        <td>Simulada o integrar API (face-api.js, TensorFlow, etc.)</td>
+                    </tr>
+                    <tr>
+                        <td>Canvas capture</td>
+                        <td>Capturar frame con ctx.drawImage(), espejado (scaleX -1)</td>
+                    </tr>
+                    <tr>
+                        <td>Storage blob</td>
+                        <td>Guardar blob capturado para enviar al backend</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Detección de Rostro (Opciones)</h3>
+                <ol style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                    <li><strong>Simulación:</strong> Ciclo predefinido de estados (implementación actual)</li>
+                    <li><strong>Face API:</strong> face-api.js (WebGL, detecta cara + ojos + puntos de referencia)</li>
+                    <li><strong>TensorFlow.js:</strong> tfjs-models/coco-ssd o BlazeFace</li>
+                    <li><strong>ML Kit:</strong> Google's ML Kit para web (requiere API key)</li>
+                    <li><strong>Backend API:</strong> Enviar frames a servidor (latencia, pero más preciso)</li>
+                </ol>
+            </div>
+
+            <div class="card">
+                <h3>Flujo de Estados JS</h3>
+                <div class="code-block">
+const AppState = {
+  screen: 'tutorial',        // Estado actual
+  tutorialStep: 0,           // 0, 1, 2
+  cameraStream: null,        // MediaStream
+  capturedBlob: null,        // Blob de imagen
+  detectionState: 'searching', // searching | warning | error | ready
+  qualityScore: 0,           // 0-100
+};
+
+function appDispatch(action, payload) {
+  switch(action) {
+    case 'TUTORIAL_NEXT':
+      handleTutorialNext();
+      break;
+    case 'CHECKLIST_CONTINUE':
+      handleChecklistContinue();
+      break;
+    // ... otros casos
+  }
+}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Transiciones CSS Tailwind</h3>
+                <p><strong>Nota:</strong> Si usas Tailwind CDN, asegúrate de que las clases dinámicas están en safelist para que se generen.</p>
+                <div class="code-block">
+/* Clases utilizadas */
+-translate-x-full    /* Slide out left */
+translate-x-full     /* Slide in from right */
+translate-x-0        /* Final position */
+translate-y-full     /* Bottom sheet: hidden */
+translate-y-0        /* Bottom sheet: visible */
+
+transition-transform
+duration-400
+duration-500
+ease-out
+opacity-0
+opacity-100
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Estructura de Carpetas (Recomendada)</h3>
+                <div class="code-block">
+proyecto/
+├── index.html              (o main.html)
+├── css/
+│   ├── tailwind.css        (si compilas Tailwind)
+│   └── custom.css          (animaciones, utilidades custom)
+├── js/
+│   ├── app.js              (máquina de estados)
+│   ├── handlers.js         (funciones de handlers)
+│   ├── ui.js               (actualizaciones de DOM)
+│   └── detection.js        (lógica de detección)
+├── assets/
+│   ├── icons/              (SVGs inline en HTML o aquí)
+│   └── images/
+└── services/
+    └── api.js              (envío de blobs al backend)
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Checklist de Implementación</h3>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                    <li>☐ Crear estructura HTML con 5 pantallas (display: none/block)</li>
+                    <li>☐ Implementar máquina de estados (AppState + dispatch)</li>
+                    <li>☐ Estilizar con Tailwind + CSS custom para animaciones</li>
+                    <li>☐ Implementar transiciones entre pantallas</li>
+                    <li>☐ Añadir lógica de cámara (getUserMedia)</li>
+                    <li>☐ Implementar detección de rostro (simulado o API)</li>
+                    <li>☐ Captura en canvas con espejo (scaleX -1)</li>
+                    <li>☐ Bottom sheet preview con canvas</li>
+                    <li>☐ SVG animado para pantalla de éxito</li>
+                    <li>☐ Feedback toast dinámico</li>
+                    <li>☐ Barra de progreso de calidad</li>
+                    <li>☐ Auto-check del checklist</li>
+                    <li>☐ Pruebas en navegador (Chrome, Safari, Firefox)</li>
+                    <li>☐ Pruebas de HTTPS o localhost</li>
+                    <li>☐ Integración con backend (envío de blob)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Testing</h3>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                    <li><strong>Tutorial:</strong> Navega 3 pasos, verifica dots/botones</li>
+                    <li><strong>Checklist:</strong> Verifica auto-check secuencial (6 items × 400ms)</li>
+                    <li><strong>Cámara:</strong> Permite acceso, carga stream en video</li>
+                    <li><strong>Detección:</strong> Estados ciclando correctamente (searching → ready)</li>
+                    <li><strong>Captura:</strong> Botón solo habilitado en estado "ready"</li>
+                    <li><strong>Preview:</strong> Canvas muestra imagen capturada</li>
+                    <li><strong>Confirmar:</strong> Transiciona a pantalla de éxito</li>
+                    <li><strong>Repetir:</strong> Vuelve a captura, cámara sigue activa</li>
+                    <li><strong>Atrás:</strong> Navega correctamente hacia pantalla anterior</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Consideraciones de Performance</h3>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 2;">
+                    <li><strong>Video stream:</strong> Usa requestAnimationFrame, no setInterval para análisis</li>
+                    <li><strong>Canvas:</strong> Reutiliza mismo canvas, no crear nuevos en cada frame</li>
+                    <li><strong>DOM updates:</strong> Batch updates, evita manipular DOM en loops</li>
+                    <li><strong>Memory:</strong> Detener stream al confirmar o cerrar</li>
+                    <li><strong>Animaciones:</strong> Prefiere CSS a JS cuando sea posible</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function navigate(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            // Scroll to top
+            document.querySelector('.main').scrollTop = 0;
+        }
+
+        // Style nav links on click
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigate(link.getAttribute('href').substring(1));
+            });
+        });
+
+        // Initial setup
+        document.querySelector('.nav-link').classList.add('active');
+    </script>
+
+    <style>
+        @keyframes pulse-oval {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+    </style>
+</body>
+</html>
